@@ -424,8 +424,11 @@ inputs:
   vardict_padding: {type: 'int?', doc: "Padding to add to input intervals, recommend 0 if intervals already padded such as in WXS,
       150 if not such as in WGS"}
   cnvkit_wgs_mode: {type: 'string?', doc: "for WGS mode, input Y. leave blank for WXS/hybrid mode"}
+  cnvkit_male_reference: { type: 'boolean?', doc: "Use this flag to adjust CN ratio for X to match a male haploid. 
+    Caution - batch may get the sex guess wrong with poor quality data." }
   i_flag: {type: 'string?', doc: "Flag to intersect germline calls on padded regions. Use N if you want to skip this or have a WGS
       run"}
+  vardict_paired_vcf: { type: 'File?', doc: "Exsiting VarDict prepass file to re-run theta2"}
   b_allele: {type: 'File?', secondaryFiles: [{pattern: ".tbi", required: true}], doc: "germline calls, needed for BAF.  GATK HC VQSR
       input recommended.  Tool will prefilter for germline and pass if expression given"}
   cfree_coeff_var: {type: 'float?', default: 0.05, doc: "Coefficient of variation to set window size.  Default 0.05 recommended"}
@@ -571,6 +574,9 @@ steps:
       strelka2: run_strelka2
       preexisting_vcf:
         source: lancet_input_vcf
+        valueFrom: $(self != null)
+      vardict_prepass:
+        source: vardict_paired_vcf
         valueFrom: $(self != null)
       lancet: run_lancet
       controlfreec: run_controlfreec
@@ -985,6 +991,7 @@ steps:
         source: [ samtools_cram2bam_plus_calmd_normal/bam_file, input_normal_aligned]
         pickValue: first_non_null
       reference: indexed_reference_fasta
+      male_reference: cnvkit_male_reference
       normal_sample_name: input_normal_name
       target_regions: prepare_regions_unpadded_cnv/prescatter_bed
       blacklist_regions: cnv_blacklist_regions
@@ -1019,7 +1026,9 @@ steps:
       reference_cnn: cnvkit/cnvkit_cnn_output
       tumor_sample_name: input_tumor_name
       normal_sample_name: input_normal_name
-      paired_vcf: vardict/vardict_prepass_vcf
+      paired_vcf: 
+        source: [vardict_paired_vcf, vardict/vardict_prepass_vcf]
+        pickValue: first_non_null
       combined_include_expression: combined_include_expression
       combined_exclude_expression: combined_exclude_expression
       min_theta2_frac: min_theta2_frac

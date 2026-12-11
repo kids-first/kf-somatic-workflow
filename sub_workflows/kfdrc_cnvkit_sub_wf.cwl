@@ -15,6 +15,8 @@ inputs:
     doc: "Only needed if cnn file not available"}
   reference: {type: File, secondaryFiles: [.fai]}
   b_allele_vcf: {type: ['null', File], doc: "b allele germline vcf, if available"}
+  male_reference: { type: 'boolean?', doc: "Use this flag to adjust CN ratio for X to match a male haploid. 
+    Caution - batch may get the sex guess wrong with poor quality data." }
   run_mode: { type: ['null', {type: enum, name: run_mode, symbols: ["hybrid", "wgs", "amplicon"]}],
     default: "hybrid",
     doc: "for WGS mode, input wgs. leave blank for hybrid mode" }
@@ -56,6 +58,7 @@ steps:
       input_sample: input_tumor_aligned
       input_control: input_normal_aligned
       reference: reference
+      male_reference: male_reference
       annotation_file: annotation_file
       output_basename: output_basename
       run_mode: run_mode
