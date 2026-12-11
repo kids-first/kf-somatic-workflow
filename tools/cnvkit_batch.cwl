@@ -56,6 +56,13 @@ arguments:
       && cnvkit.py metrics $(inputs.input_sample.nameroot).cnr -s $(inputs.input_sample.nameroot).cns
       -o $(inputs.output_basename).metrics.txt
       && cnvkit.py gainloss $(inputs.input_sample.nameroot).cnr -o $(inputs.output_basename).gainloss.txt
+      ${
+        var arg = "--sample-sex " + inputs.sex;
+        if (inputs.male_reference){
+          arg += " --male-reference";
+        }
+        return arg;
+      }
       && mv $(inputs.input_sample.nameroot).cnr $(inputs.output_basename).cnr
       && mv $(inputs.input_sample.nameroot)-diagram.pdf $(inputs.output_basename).diagram.pdf
       && mv $(inputs.input_sample.nameroot)-scatter.pdf $(inputs.output_basename).scatter.pdf
