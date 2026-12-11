@@ -33,10 +33,6 @@ arguments:
         }
         else{
           var arg = "--reference " + inputs.cnvkit_cnn.path;
-          var msex = ['m','y','male','Male']
-          if (msex.indexOf(inputs.sex) >= 0){
-            arg += " --male-reference";
-          }
         }
         return arg;
       }
@@ -47,8 +43,7 @@ arguments:
       $(inputs.input_sample.nameroot).cns
       ${
         var arg = "--sample-sex " + inputs.sex;
-        var msex = ['m','y','male','Male']
-        if (msex.indexOf(inputs.sex) >= 0){
+        if (inputs.male_reference){
           arg += " --male-reference";
         }
         return arg;
@@ -84,6 +79,8 @@ inputs:
   input_control: {type: ['null', File], doc: "normal bam file", secondaryFiles: [^.bai]}
   # custom
   reference: {type: ['null', File], doc: "fasta file, needed if cnv kit cnn not already built", secondaryFiles: [.fai]}
+  male_reference: { type: 'boolean?', doc: "Use this flag to adjust CN ratio for X to match a male haploid. 
+    Caution - batch may get the sex guess wrong with poor quality data.", inputBinding: { position: 2, prefix: "--male-reference"}}
   cnvkit_cnn: {type: ['null', File], doc: "If running using an existing .cnn, supply here"}
   annotation_file: {type: ['null', File], doc: "refFlat.txt file, needed if cnv kit cnn not already built"}
   output_basename: string
