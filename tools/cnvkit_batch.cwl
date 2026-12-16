@@ -6,7 +6,7 @@ requirements:
   - class: ShellCommandRequirement
   - class: InlineJavascriptRequirement 
   - class: DockerRequirement
-    dockerPull: 'images.sbgenomics.com/milos_nikolic/cnvkit:0.9.3'
+    dockerPull: 'pgc-images.sbgenomics.com/brownm28/cnvkit:0.9.3-mod'
   - class: ResourceRequirement
     ramMin: 32000
     coresMin: $(inputs.threads)
@@ -92,7 +92,8 @@ inputs:
   annotation_file: {type: ['null', File], doc: "refFlat.txt file, needed if cnv kit cnn not already built"}
   output_basename: string
   tumor_sample_name: string
-  sex: {type: ['null', {type: enum, name: sex, symbols: ["x", "y"]}], doc: "Sex, for simplicity x for female y for male", default: "x"}
+  sex: {type: ['null', {type: enum, name: sex, symbols: ["x", "y"]}], doc: "Sex, for simplicity x for female y for male", default: "x",
+     inputBinding: { position: 2, prefix: "--sample-sex" } }
 outputs:
   output_cnr: 
     type: File
