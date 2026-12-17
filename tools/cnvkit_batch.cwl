@@ -6,7 +6,7 @@ requirements:
   - class: ShellCommandRequirement
   - class: InlineJavascriptRequirement 
   - class: DockerRequirement
-    dockerPull: 'pgc-images.sbgenomics.com/brownm28/cnvkit:0.9.3-mod'
+    dockerPull: 'pgc-images.sbgenomics.com/d3b-bixu/cnvkit:v0.9.3'
   - class: ResourceRequirement
     ramMin: 32000
     coresMin: $(inputs.threads)
@@ -26,15 +26,15 @@ arguments:
       --scatter
       ${
         if (inputs.cnvkit_cnn == null){
-          var arg = "--output-reference " + inputs.output_basename + "_cnvkit_reference.cnn --fasta " + inputs.reference.path + " --annotate " + inputs.annotation_file.path;
+          var args = "--output-reference " + inputs.output_basename + "_cnvkit_reference.cnn --fasta " + inputs.reference.path + " --annotate " + inputs.annotation_file.path;
           if (inputs.input_control != null) {
-              arg += " --normal " + inputs.input_control.path;
+              args += " --normal " + inputs.input_control.path;
           }
         }
         else{
-          var arg = "--reference " + inputs.cnvkit_cnn.path;
+          var args = "--reference " + inputs.cnvkit_cnn.path;
         }
-        return arg;
+        return args;
       }
   - position: 10
     shellQuote: false
@@ -42,11 +42,14 @@ arguments:
       && cnvkit.py call
       $(inputs.input_sample.nameroot).cns
       ${
-        var arg = "--sample-sex " + inputs.sex;
-        if (inputs.male_reference){
-          arg += " --male-reference";
+        var args = "";
+        if (inputs.sex){
+          args += "--sample-sex " + inputs.sex;
         }
-        return arg;
+        if (inputs.male_reference){
+          args += " --male-reference";
+        }
+        return args;
       }
       -o $(inputs.output_basename).call.cns
   - position: 20
@@ -57,11 +60,14 @@ arguments:
       -o $(inputs.output_basename).metrics.txt
       && cnvkit.py gainloss $(inputs.input_sample.nameroot).cnr -o $(inputs.output_basename).gainloss.txt
       ${
-        var arg = "--sample-sex " + inputs.sex;
-        if (inputs.male_reference){
-          arg += " --male-reference";
+        var args = "";
+        if (inputs.sex){
+          args += "--sample-sex " + inputs.sex;
         }
-        return arg;
+        if (inputs.male_reference){
+          args += " --male-reference";
+        }
+        return args;
       }
       && mv $(inputs.input_sample.nameroot).cnr $(inputs.output_basename).cnr
       && mv $(inputs.input_sample.nameroot)-diagram.pdf $(inputs.output_basename).diagram.pdf
@@ -92,7 +98,7 @@ inputs:
   annotation_file: {type: ['null', File], doc: "refFlat.txt file, needed if cnv kit cnn not already built"}
   output_basename: string
   tumor_sample_name: string
-  sex: {type: ['null', {type: enum, name: sex, symbols: ["x", "y"]}], doc: "Sex, for simplicity x for female y for male", default: "x",
+  sex: {type: ['null', {type: enum, name: sex, symbols: ["x", "y"]}], doc: "Sex, for simplicity x for female y for male",
      inputBinding: { position: 2, prefix: "--sample-sex" } }
 outputs:
   output_cnr: 

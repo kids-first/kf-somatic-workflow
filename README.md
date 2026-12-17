@@ -28,7 +28,7 @@ This workflow is the current production workflow, equivalent to this [CAVATICA p
 | Manta                                                   |                        |                     |         x         |                            |
 | [Mutect2](./docs/kfdrc_mutect2_sub_wf.md)               |                        |          x          |                   |                            |
 | [Strelka2](./docs/kfdrc_strelka2_subworkflow.md)        |                        |          x          |                   |                            |
-| THeTa2                                                  |                        |                     |         x         |                            |
+| THeTa2                                                  |            x           |                     |                   |                            |
 | [VarDict](./docs/kfdrc_vardict_sub_wf.md)               |                        |          x          |                   |                            |
 
 ### SNV Callers

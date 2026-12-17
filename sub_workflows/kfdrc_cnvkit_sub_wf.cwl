@@ -28,7 +28,7 @@ inputs:
   cnvkit_cnn_input: {type: ['null', File], doc: "If running using an existing .cnn, supply here"}
   threads: {type: ['null', int], default: 16}
   tumor_sample_name: {type: string, doc: "For seg file output and theta2 input"}
-  sex: {type: ['null', {type: enum, name: sex, symbols: ["x", "y"]}], doc: "Sex, for simplicity x for female y for male", default: "x"}
+  sex: {type: ['null', {type: enum, name: sex, symbols: ["x", "y"]}], doc: "Sex, for simplicity x for female y for male"}
 
 outputs:
   cnvkit_cnr: {type: File, outputSource: batch/output_cnr}
