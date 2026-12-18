@@ -2,11 +2,18 @@
 cwlVersion: v1.2
 class: CommandLineTool
 id: cnvkit-batch
+doc: |
+  Note - if providing a `input_cnn` file, do NOT provide the following:
+    - reference (fasta)
+    - access
+    - annotation_file
+    - targets
+    - input_control
 requirements: 
   - class: ShellCommandRequirement
   - class: InlineJavascriptRequirement 
   - class: DockerRequirement
-    dockerPull: 'pgc-images.sbgenomics.com/d3b-bixu/cnvkit:v0.9.3'
+    dockerPull: 'pgc-images.sbgenomics.com/brownm28/cnvkit:v0.9.3-hotfix-1'
   - class: ResourceRequirement
     ramMin: 32000
     coresMin: $(inputs.threads)
@@ -26,10 +33,7 @@ arguments:
       --scatter
       ${
         if (inputs.cnvkit_cnn == null){
-          var args = "--output-reference " + inputs.output_basename + "_cnvkit_reference.cnn --fasta " + inputs.reference.path + " --annotate " + inputs.annotation_file.path;
-          if (inputs.input_control != null) {
-              args += " --normal " + inputs.input_control.path;
-          }
+          var args = "--output-reference " + inputs.output_basename;
         }
         else{
           var args = "--reference " + inputs.cnvkit_cnn.path;
@@ -80,22 +84,27 @@ inputs:
     default: "hybrid",
     doc: "for WGS mode, input wgs. leave blank for hybrid mode",
     inputBinding: { position: 2, prefix: "-m"} }
-  access: { type: 'File?', doc: "Regions of accessible sequence on chromosomes (.bed), as output by the 'access' command.",
+  cnvkit_cnn: {type: ['null', File], doc: "If running using an existing .cnn, supply here"}
+  access: { type: 'File?',
+    doc: "Regions of accessible sequence on chromosomes (.bed), as output by the 'access' command; omit if cnvkit_cnn provided.",
     inputBinding: { position: 2, prefix: "--access"} }
   input_sample: {type: File, doc: "tumor bam file", secondaryFiles: [^.bai],
     inputBinding: { position: 3 } }
-  target_regions: {type: ['null', File], doc: "target regions for analysis. required for WES, useful if already masked for WGS",
-    inputBinding: {position: 2, prefix: "--targets"} }
+  target_regions: {type: ['null', File],
+    doc: "target regions for analysis. required for WES, useful if already masked for WGS; omit if cnvkit_cnn provided",
+    inputBinding: { position: 2, prefix: "--targets"} }
+  input_control: {type: ['null', File], doc: "normal bam file, omit if cnvkit_cnn provided", secondaryFiles: [^.bai],
+    inputBinding: { position: 2, prefix: "--normal" } }
+  annotation_file: {type: ['null', File], doc: "refFlat.txt file, omit if cnvkit_cnn provided",
+    inputBinding: { position: 2, prefix: "--annotate"} }
+  reference: {type: ['null', File], doc: "fasta file, omit if cnvkit_cnn provided", secondaryFiles: [.fai],
+    inputBinding: { position: 2, prefix: "--fasta"} }
+  male_reference: { type: 'boolean?', doc: "Use this flag to adjust CN ratio for X to match a male haploid. 
+    Buggy, not recommended!.", inputBinding: { position: 2, prefix: "--male-reference"}}
   # call
   b_allele_vcf: {type: ['null', File], doc: "b allele germline vcf, if available",
     inputBinding: { position: 11, prefix: "--vcf"} }
-  input_control: {type: ['null', File], doc: "normal bam file", secondaryFiles: [^.bai]}
   # custom
-  reference: {type: ['null', File], doc: "fasta file, needed if cnv kit cnn not already built", secondaryFiles: [.fai]}
-  male_reference: { type: 'boolean?', doc: "Use this flag to adjust CN ratio for X to match a male haploid. 
-    Caution - batch may get the sex guess wrong with poor quality data.", inputBinding: { position: 2, prefix: "--male-reference"}}
-  cnvkit_cnn: {type: ['null', File], doc: "If running using an existing .cnn, supply here"}
-  annotation_file: {type: ['null', File], doc: "refFlat.txt file, needed if cnv kit cnn not already built"}
   output_basename: string
   tumor_sample_name: string
   sex: {type: ['null', {type: enum, name: sex, symbols: ["x", "y"]}], doc: "Sex, for simplicity x for female y for male",
