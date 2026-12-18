@@ -167,7 +167,8 @@ These inputs, and their behavior, are as follows:
 The first step of the workflow will check the user inputs and throw errors for impossible scenarios:
 - Enabling Lancet in WGS without enabling either Mutect2 or Strelka2 or user providing existing calls to the `lancet_input_vcf` input
 - Enabling AmpliconArchitect without enabling CNVkit or providing the Mosek config file
-- Enabling THeTa2 without enabling both (VarDict _or_ give VarDict input as `vardict_paired_vcf`) and CNVkit
+- Enabling THeTa2 without enabling both (VarDict _or_ give VarDict input as `vardict_paired_vcf`) and CNVkit.
+  **Note** if you enable both VarDict and provide file, VarDict will run _and_ the file will be passed to Theta2
 - Enabling GATK CNV without providing a Panel of Normals
 
 # Tips to Run:

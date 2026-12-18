@@ -6,7 +6,7 @@ doc: |
   reference genome, output as a BED file.
 
   Many fully sequenced genomes, including the human genome, contain large regions
-  of DNA that are inaccessable to sequencing. (These are mainly the centromeres,
+  of DNA that are inaccessible to sequencing. (These are mainly the centromeres,
   telomeres, and highly repetitive regions.) In the reference genome sequence
   these regions are filled in with large stretches of “N” characters. These
   regions cannot be mapped by resequencing, so CNVkit avoids them when
@@ -14,7 +14,7 @@ doc: |
   
   The access command computes the locations of the accessible sequence regions
   for a given reference genome based on these masked-out sequences, treating long
-  spans of ‘N’ characters as the inaccessible regions and outputting the
+  spans of `N` characters as the inaccessible regions and outputting the
   coordinates of the regions between them.
   
   Other known unmappable, variable, or poorly sequenced regions can be excluded

@@ -3,7 +3,7 @@ cwlVersion: v1.2
 class: CommandLineTool
 id: cnvkit-batch
 doc: |
-  Note - if providing a `input_cnn` file, do NOT provide the following:
+  Note - if providing a `cnvkit_cnn` file, do NOT provide the following:
     - reference (fasta)
     - access
     - annotation_file
@@ -13,7 +13,7 @@ requirements:
   - class: ShellCommandRequirement
   - class: InlineJavascriptRequirement 
   - class: DockerRequirement
-    dockerPull: 'pgc-images.sbgenomics.com/brownm28/cnvkit:v0.9.3-hotfix-1'
+    dockerPull: 'pgc-images.sbgenomics.com/d3b-bixu/cnvkit:v0.9.3-hotfix-1'
   - class: ResourceRequirement
     ramMin: 32000
     coresMin: $(inputs.threads)
@@ -33,7 +33,7 @@ arguments:
       --scatter
       ${
         if (inputs.cnvkit_cnn == null){
-          var args = "--output-reference " + inputs.output_basename;
+          var args = "--output-reference " + inputs.output_basename + "_cnvkit_reference.cnn";
         }
         else{
           var args = "--reference " + inputs.cnvkit_cnn.path;
