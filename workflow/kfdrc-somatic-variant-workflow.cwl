@@ -171,7 +171,8 @@ doc: |
   The first step of the workflow will check the user inputs and throw errors for impossible scenarios:
   - Enabling Lancet in WGS without enabling either Mutect2 or Strelka2 or user providing existing calls to the `lancet_input_vcf` input
   - Enabling AmpliconArchitect without enabling CNVkit or providing the Mosek config file
-  - Enabling THeTa2 without enabling both VarDict and CNVkit
+  - Enabling THeTa2 without enabling both (VarDict _or_ give VarDict input as `vardict_paired_vcf`) and CNVkit.
+  **Note** if you enable both VarDict and provide file, VarDict will run _and_ the file will be passed to Theta2
   - Enabling GATK CNV without providing a Panel of Normals
 
   # Tips to Run:
@@ -426,13 +427,13 @@ inputs:
   cnvkit_wgs_mode: {type: 'string?', doc: "for WGS mode, input Y. leave blank for WXS/hybrid mode"}
   i_flag: {type: 'string?', doc: "Flag to intersect germline calls on padded regions. Use N if you want to skip this or have a WGS
       run"}
+  vardict_paired_vcf: { type: 'File?', doc: "Exsiting VarDict prepass file to re-run theta2"}
   b_allele: {type: 'File?', secondaryFiles: [{pattern: ".tbi", required: true}], doc: "germline calls, needed for BAF.  GATK HC VQSR
       input recommended.  Tool will prefilter for germline and pass if expression given"}
   cfree_coeff_var: {type: 'float?', default: 0.05, doc: "Coefficient of variation to set window size.  Default 0.05 recommended"}
   cfree_contamination_adjustment: {type: 'boolean?', doc: "TRUE or FALSE to have ControlFreec estimate normal contam"}
   cfree_sex: {type: ['null', {type: enum, name: cfree_sex, symbols: ["XX", "XY"]}], doc: "If known, XX for female, XY for male", default: "XX"}
-  cnvkit_sex: {type: ['null', {type: enum, name: cnvkit_sex, symbols: ["x", "y"]}], doc: "Sex, for simplicity x for female y for male",
-    default: "x"}
+  cnvkit_sex: {type: ['null', {type: enum, name: cnvkit_sex, symbols: ["x", "y"]}], doc: "Sex, for simplicity x for female y for male"}
   combined_include_expression: {type: 'string?', doc: "Theta2 Purity value: Filter expression if vcf has non-PASS combined calls,
       use as-needed, default set for VarDict Java for VarDict", default: FILTER="PASS" && (INFO/STATUS="Germline" | INFO/STATUS="StrongSomatic")}
   combined_exclude_expression: {type: 'string?', doc: "Theta2 Purity value: Filter expression if vcf has non-PASS combined calls,
@@ -571,6 +572,9 @@ steps:
       strelka2: run_strelka2
       preexisting_vcf:
         source: lancet_input_vcf
+        valueFrom: $(self != null)
+      vardict_prepass:
+        source: vardict_paired_vcf
         valueFrom: $(self != null)
       lancet: run_lancet
       controlfreec: run_controlfreec
@@ -1019,7 +1023,9 @@ steps:
       reference_cnn: cnvkit/cnvkit_cnn_output
       tumor_sample_name: input_tumor_name
       normal_sample_name: input_normal_name
-      paired_vcf: vardict/vardict_prepass_vcf
+      paired_vcf: 
+        source: [vardict_paired_vcf, vardict/vardict_prepass_vcf]
+        pickValue: first_non_null
       combined_include_expression: combined_include_expression
       combined_exclude_expression: combined_exclude_expression
       min_theta2_frac: min_theta2_frac
@@ -1124,5 +1130,5 @@ hints:
 - VCF
 - VEP
 "sbg:links":
-- id: 'https://github.com/kids-first/kf-somatic-workflow/releases/tag/v5.5.2'
+- id: 'https://github.com/kids-first/kf-somatic-workflow/releases/tag/v5.5.3'
   label: github-release

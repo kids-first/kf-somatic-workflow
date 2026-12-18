@@ -16,7 +16,7 @@ bcftools_reheader_samples_index.cwl|staphb/bcftools:1.17
 bedtools_intersect.cwl|pgc-images.sbgenomics.com/d3b-bixu/vcfutils:latest
 clt_pass_file.cwl|None
 cnvkit_access.cwl|etal/cnvkit:0.9.3
-cnvkit_batch.cwl|images.sbgenomics.com/milos_nikolic/cnvkit:0.9.3
+cnvkit_batch.cwl|pgc-images.sbgenomics.com/d3b-bixu/cnvkit:v0.9.3-hotfix-1
 cnvkit_export_theta2.cwl|images.sbgenomics.com/milos_nikolic/cnvkit:0.9.3
 cnvkit_import_theta2.cwl|images.sbgenomics.com/milos_nikolic/cnvkit:0.9.3
 control-freec-11-6-sbg.cwl|images.sbgenomics.com/vojislav_varjacic/control-freec-11-6:v1

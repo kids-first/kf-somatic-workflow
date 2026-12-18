@@ -2,11 +2,18 @@
 cwlVersion: v1.2
 class: CommandLineTool
 id: cnvkit-batch
+doc: |
+  Note - if providing a `cnvkit_cnn` file, do NOT provide the following:
+    - reference (fasta)
+    - access
+    - annotation_file
+    - targets
+    - input_control
 requirements: 
   - class: ShellCommandRequirement
   - class: InlineJavascriptRequirement 
   - class: DockerRequirement
-    dockerPull: 'images.sbgenomics.com/milos_nikolic/cnvkit:0.9.3'
+    dockerPull: 'pgc-images.sbgenomics.com/d3b-bixu/cnvkit:v0.9.3-hotfix-1'
   - class: ResourceRequirement
     ramMin: 32000
     coresMin: $(inputs.threads)
@@ -26,19 +33,12 @@ arguments:
       --scatter
       ${
         if (inputs.cnvkit_cnn == null){
-          var arg = "--output-reference " + inputs.output_basename + "_cnvkit_reference.cnn --fasta " + inputs.reference.path + " --annotate " + inputs.annotation_file.path;
-          if (inputs.input_control != null) {
-              arg += " --normal " + inputs.input_control.path;
-          }
+          var args = "--output-reference " + inputs.output_basename + "_cnvkit_reference.cnn";
         }
         else{
-          var arg = "--reference " + inputs.cnvkit_cnn.path;
-          var msex = ['m','y','male','Male']
-          if (msex.indexOf(inputs.sex) >= 0){
-            arg += " --male-reference";
-          }
+          var args = "--reference " + inputs.cnvkit_cnn.path;
         }
-        return arg;
+        return args;
       }
   - position: 10
     shellQuote: false
@@ -46,12 +46,14 @@ arguments:
       && cnvkit.py call
       $(inputs.input_sample.nameroot).cns
       ${
-        var arg = "--sample-sex " + inputs.sex;
-        var msex = ['m','y','male','Male']
-        if (msex.indexOf(inputs.sex) >= 0){
-          arg += " --male-reference";
+        var args = "";
+        if (inputs.sex){
+          args += "--sample-sex " + inputs.sex;
         }
-        return arg;
+        if (inputs.male_reference){
+          args += " --male-reference";
+        }
+        return args;
       }
       -o $(inputs.output_basename).call.cns
   - position: 20
@@ -61,6 +63,16 @@ arguments:
       && cnvkit.py metrics $(inputs.input_sample.nameroot).cnr -s $(inputs.input_sample.nameroot).cns
       -o $(inputs.output_basename).metrics.txt
       && cnvkit.py gainloss $(inputs.input_sample.nameroot).cnr -o $(inputs.output_basename).gainloss.txt
+      ${
+        var args = "";
+        if (inputs.sex){
+          args += "--sample-sex " + inputs.sex;
+        }
+        if (inputs.male_reference){
+          args += " --male-reference";
+        }
+        return args;
+      }
       && mv $(inputs.input_sample.nameroot).cnr $(inputs.output_basename).cnr
       && mv $(inputs.input_sample.nameroot)-diagram.pdf $(inputs.output_basename).diagram.pdf
       && mv $(inputs.input_sample.nameroot)-scatter.pdf $(inputs.output_basename).scatter.pdf
@@ -72,23 +84,31 @@ inputs:
     default: "hybrid",
     doc: "for WGS mode, input wgs. leave blank for hybrid mode",
     inputBinding: { position: 2, prefix: "-m"} }
-  access: { type: 'File?', doc: "Regions of accessible sequence on chromosomes (.bed), as output by the 'access' command.",
+  cnvkit_cnn: {type: ['null', File], doc: "If running using an existing .cnn, supply here"}
+  access: { type: 'File?',
+    doc: "Regions of accessible sequence on chromosomes (.bed), as output by the 'access' command; omit if cnvkit_cnn provided.",
     inputBinding: { position: 2, prefix: "--access"} }
   input_sample: {type: File, doc: "tumor bam file", secondaryFiles: [^.bai],
     inputBinding: { position: 3 } }
-  target_regions: {type: ['null', File], doc: "target regions for analysis. required for WES, useful if already masked for WGS",
-    inputBinding: {position: 2, prefix: "--targets"} }
+  target_regions: {type: ['null', File],
+    doc: "target regions for analysis. required for WES, useful if already masked for WGS; omit if cnvkit_cnn provided",
+    inputBinding: { position: 2, prefix: "--targets"} }
+  input_control: {type: ['null', File], doc: "normal bam file, omit if cnvkit_cnn provided", secondaryFiles: [^.bai],
+    inputBinding: { position: 2, prefix: "--normal" } }
+  annotation_file: {type: ['null', File], doc: "refFlat.txt file, omit if cnvkit_cnn provided",
+    inputBinding: { position: 2, prefix: "--annotate"} }
+  reference: {type: ['null', File], doc: "fasta file, omit if cnvkit_cnn provided", secondaryFiles: [.fai],
+    inputBinding: { position: 2, prefix: "--fasta"} }
+  male_reference: { type: 'boolean?', doc: "Use this flag to adjust CN ratio for X to match a male haploid. 
+    Buggy, not recommended!.", inputBinding: { position: 2, prefix: "--male-reference"}}
   # call
   b_allele_vcf: {type: ['null', File], doc: "b allele germline vcf, if available",
     inputBinding: { position: 11, prefix: "--vcf"} }
-  input_control: {type: ['null', File], doc: "normal bam file", secondaryFiles: [^.bai]}
   # custom
-  reference: {type: ['null', File], doc: "fasta file, needed if cnv kit cnn not already built", secondaryFiles: [.fai]}
-  cnvkit_cnn: {type: ['null', File], doc: "If running using an existing .cnn, supply here"}
-  annotation_file: {type: ['null', File], doc: "refFlat.txt file, needed if cnv kit cnn not already built"}
   output_basename: string
   tumor_sample_name: string
-  sex: {type: ['null', {type: enum, name: sex, symbols: ["x", "y"]}], doc: "Sex, for simplicity x for female y for male", default: "x"}
+  sex: {type: ['null', {type: enum, name: sex, symbols: ["x", "y"]}], doc: "Sex, for simplicity x for female y for male",
+     inputBinding: { position: 2, prefix: "--sample-sex" } }
 outputs:
   output_cnr: 
     type: File
