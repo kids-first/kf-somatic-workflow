@@ -44,7 +44,7 @@ outputs:
 
 steps:
   access:
-    when: $(inputs.target_regions == null && inputs.run_condition == null && inputs.exclude)
+    when: $(inputs.target_regions == null && inputs.run_condition == null && inputs.exclude != null)
     run: ../tools/cnvkit_access.cwl
     in:
       reference_fasta: reference
