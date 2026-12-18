@@ -11,21 +11,22 @@ requirements:
 
 inputs:
   input_tumor_aligned: {type: File, secondaryFiles: ['^.bai']}
+  cnvkit_cnn_input: {type: ['null', File], doc: "If running using an existing .cnn, supply here"}
   input_normal_aligned: {type: 'File?', secondaryFiles: ['^.bai'],
     doc: "Only needed if cnn file not available"}
-  reference: {type: File, secondaryFiles: [.fai]}
+  reference: {type: 'File?', secondaryFiles: [.fai], doc: "FASTA, omit if cnvkit_cnn provided"}
   b_allele_vcf: {type: ['null', File], doc: "b allele germline vcf, if available"}
   male_reference: { type: 'boolean?', doc: "Use this flag to adjust CN ratio for X to match a male haploid. 
     Caution - batch may get the sex guess wrong with poor quality data." }
   run_mode: { type: ['null', {type: enum, name: run_mode, symbols: ["hybrid", "wgs", "amplicon"]}],
     default: "hybrid",
     doc: "for WGS mode, input wgs. leave blank for hybrid mode" }
-  target_regions: {type: ['null', File], doc: "target regions for analysis. required for WES, useful if already masked for WGS"}
+  target_regions: {type: ['null', File],
+    doc: "target regions for analysis. required for WES, useful if already masked for WGS; omit if cnvkit_cnn provided"}
   blacklist_regions: {type: 'File?',
     doc: "Regions of the genome over which CNVkit should not perform resequencing. CNVkit refers to these regions as inaccessible. Skipped if target_regions given" }
-  annotation_file: {type: 'File?', doc: "refFlat.txt file. Needed if cnn doesn't already exist"}
+  annotation_file: {type: 'File?', doc: "refFlat.txt file, omit if cnvkit_cnn provided"}
   output_basename: string
-  cnvkit_cnn_input: {type: ['null', File], doc: "If running using an existing .cnn, supply here"}
   threads: {type: ['null', int], default: 16}
   tumor_sample_name: {type: string, doc: "For seg file output and theta2 input"}
   sex: {type: ['null', {type: enum, name: sex, symbols: ["x", "y"]}], doc: "Sex, for simplicity x for female y for male"}
@@ -43,7 +44,7 @@ outputs:
 
 steps:
   access:
-    when: $(inputs.target_regions == null && inputs.blacklist_regions)
+    when: $(inputs.target_regions == null && inputs.run_condition == null && inputs.exclude)
     run: ../tools/cnvkit_access.cwl
     in:
       reference_fasta: reference
@@ -51,15 +52,25 @@ steps:
       min_gap_size:
         valueFrom: $(200)
       exclude: blacklist_regions
+      run_condition: cnvkit_cnn_input
     out: [bed]
   batch:
     run: ../tools/cnvkit_batch.cwl
     in:
       input_sample: input_tumor_aligned
-      input_control: input_normal_aligned
-      reference: reference
+      input_control:
+        source: [cnvkit_cnn_input, input_normal_aligned]
+        valueFrom: |
+          $(self[0] == null ? self[1] : null)
+      reference:
+        source: [cnvkit_cnn_input, reference]
+        valueFrom: |
+          $(self[0] == null ? self[1] : null)
       male_reference: male_reference
-      annotation_file: annotation_file
+      annotation_file:
+        source: [cnvkit_cnn_input, annotation_file]
+        valueFrom: |
+          $(self[0] == null ? self[1] : null)
       output_basename: output_basename
       run_mode: run_mode
       access: access/bed

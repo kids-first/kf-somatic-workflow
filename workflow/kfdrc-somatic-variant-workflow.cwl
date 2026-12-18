@@ -424,8 +424,6 @@ inputs:
   vardict_padding: {type: 'int?', doc: "Padding to add to input intervals, recommend 0 if intervals already padded such as in WXS,
       150 if not such as in WGS"}
   cnvkit_wgs_mode: {type: 'string?', doc: "for WGS mode, input Y. leave blank for WXS/hybrid mode"}
-  cnvkit_male_reference: { type: 'boolean?', doc: "Use this flag to adjust CN ratio for X to match a male haploid. 
-    Caution - batch may get the sex guess wrong with poor quality data." }
   i_flag: {type: 'string?', doc: "Flag to intersect germline calls on padded regions. Use N if you want to skip this or have a WGS
       run"}
   vardict_paired_vcf: { type: 'File?', doc: "Exsiting VarDict prepass file to re-run theta2"}
@@ -990,7 +988,6 @@ steps:
         source: [ samtools_cram2bam_plus_calmd_normal/bam_file, input_normal_aligned]
         pickValue: first_non_null
       reference: indexed_reference_fasta
-      male_reference: cnvkit_male_reference
       normal_sample_name: input_normal_name
       target_regions: prepare_regions_unpadded_cnv/prescatter_bed
       blacklist_regions: cnv_blacklist_regions
